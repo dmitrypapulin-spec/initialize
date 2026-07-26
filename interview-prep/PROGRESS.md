@@ -16,14 +16,25 @@ Method: shadow the model answers first, then perform them under questioning.
 | `scenarios/A-knowledge-base-mess/` | **SHADOW** — telco KB with contradictory prices (ETL/JSON) | ✅ |
 | `scenarios/B-order-status-api/` | **SHADOW** — slow, rate-limited, messy order API (integration) | ✅ |
 
-## Not built yet — the live drills
+## Self-drill scenarios — brief and solution are SEPARATE files
+
+Read `BRIEF.md`, attempt it, **then** read `SOLUTION.md`. Don't open the generator either — it
+names the planted faults in its docstring.
 
 | File | What it is | Status |
 |---|---|---|
-| `scenarios/C-containment-drop/` | **DRILL** — containment fell 72%→54%, find why in a SQLite DB | ⬜ |
-| `scenarios/D-go-live-crunch/` | **DRILL** — two weeks out, CRM integration isn't ready | ⬜ |
-| `scenarios/E-multi-market-pii/` | **DRILL** — GDPR, data residency, multi-market rollout | ⬜ |
+| `scenarios/C-containment-drop/` | **DRILL** — containment 74%→50% in production. SQLite. Hardest of the five | ✅ |
+| `scenarios/D-two-systems-disagree/` | **DRILL** — appointments in two systems that don't reconcile. CSV + JSON | ✅ |
+| `scenarios/E-pii-in-transcripts/` | **DRILL** — compliance found PII in the logs. JSONL + a signed policy | ✅ |
 | `day-of-kit.md` | One-pager + 5-minute local setup for your own laptop | ⬜ |
+
+### What each drill is really testing
+
+| | Technical surface | The judgment call |
+|---|---|---|
+| **C** | SQL segmentation, rates over counts, time bucketing | Ranking three causes by owner and fix cost — and admitting your attribution over-counts |
+| **D** | Joining two sources, timezone/DST, export artefacts | Whether to concede the pause. Separating our bugs from theirs |
+| **E** | JSONL scanning, pattern detectors and their limits | The 72-hour clock. What you can stop vs what you can't undo |
 
 ---
 

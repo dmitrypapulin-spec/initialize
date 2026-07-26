@@ -4,6 +4,10 @@ interview-prep/scenarios/*/kb_export.json
 interview-prep/scenarios/*/kb_clean.jsonl
 interview-prep/scenarios/*/qa_report.json
 interview-prep/scenarios/*/orders.db
+interview-prep/scenarios/*/agent_analytics.db
+interview-prep/scenarios/*/transcripts.jsonl
+interview-prep/scenarios/*/appointments_export.csv
+interview-prep/scenarios/*/agent_bookings.json
 
 __pycache__/
 *.pyc
