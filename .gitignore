@@ -1,0 +1,10 @@
+# Generated interview-prep artifacts — reproducible with one command,
+# so we keep the generators in git and not the (large) outputs.
+interview-prep/scenarios/*/kb_export.json
+interview-prep/scenarios/*/kb_clean.jsonl
+interview-prep/scenarios/*/qa_report.json
+interview-prep/scenarios/*/orders.db
+
+__pycache__/
+*.pyc
+.venv/
