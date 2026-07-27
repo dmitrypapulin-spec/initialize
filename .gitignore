@@ -8,6 +8,9 @@ interview-prep/scenarios/*/agent_analytics.db
 interview-prep/scenarios/*/transcripts.jsonl
 interview-prep/scenarios/*/appointments_export.csv
 interview-prep/scenarios/*/agent_bookings.json
+interview-prep/scenarios/*/conversations.csv
+interview-prep/scenarios/*/tool_calls.csv
+interview-prep/scenarios/*/guardrail_events.csv
 
 __pycache__/
 *.pyc
