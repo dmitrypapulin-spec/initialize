@@ -219,7 +219,7 @@ those need a reconciliation run and outbound contact, which we can start today.
 
 **What worries me in production.** That the headline difference was 41 records. Anyone doing a
 row-count sanity check would have concluded these systems agree. **They differ by 41 and disagree
-about 386.** I'd want a scheduled reconciliation job with alerting on the *categories*, not the
+about 333.** I'd want a scheduled reconciliation job with alerting on the *categories*, not the
 totals — and specifically an alert on any agent booking that has no counterpart after 24 hours.
 
 ---
@@ -247,5 +247,5 @@ totals — and specifically an alert on any agent booking that has no counterpar
 
 ### The line to steal
 
-> *"They differ by 41 records and disagree about 386. A row-count check would have told you these
+> *"They differ by 41 records and disagree about 333. A row-count check would have told you these
 > systems agree."*

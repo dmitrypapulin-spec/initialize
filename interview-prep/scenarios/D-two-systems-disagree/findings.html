@@ -1,0 +1,360 @@
+<title>Booking reconciliation — findings</title>
+
+<style>
+  :root {
+    --ground:      #F2F4F5;
+    --panel:       #FFFFFF;
+    --panel-2:     #E9EDEE;
+    --rule:        #CFD8DA;
+    --rule-soft:   #DFE6E7;
+    --ink:         #0F1A1C;
+    --ink-2:       #3D4E51;
+    --ink-3:       #6B7C7F;
+    --accent:      #0E6E6E;
+    --accent-soft: #D3E7E5;
+    --critical:    #B3261E;
+    --critical-bg: #F6DCDA;
+    --warning:     #8F5100;
+    --warning-bg:  #F7E6CE;
+    --clear:       #2E6B3E;
+    --clear-bg:    #DCEBDF;
+    --neutral:     #4A5C74;
+    --neutral-bg:  #DFE5EC;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:#0B1214; --panel:#131E20; --panel-2:#1B292B; --rule:#2B3C3F; --rule-soft:#223133;
+      --ink:#E8EFEF; --ink-2:#B2C2C3; --ink-3:#7E9092;
+      --accent:#45B3AE; --accent-soft:#123634;
+      --critical:#F0847B; --critical-bg:#3A1815;
+      --warning:#E5A244; --warning-bg:#382412;
+      --clear:#7FC08E; --clear-bg:#16301D;
+      --neutral:#9FB3CC; --neutral-bg:#1C2634;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0B1214; --panel:#131E20; --panel-2:#1B292B; --rule:#2B3C3F; --rule-soft:#223133;
+    --ink:#E8EFEF; --ink-2:#B2C2C3; --ink-3:#7E9092;
+    --accent:#45B3AE; --accent-soft:#123634;
+    --critical:#F0847B; --critical-bg:#3A1815;
+    --warning:#E5A244; --warning-bg:#382412;
+    --clear:#7FC08E; --clear-bg:#16301D;
+    --neutral:#9FB3CC; --neutral-bg:#1C2634;
+  }
+  :root[data-theme="light"] {
+    --ground:#F2F4F5; --panel:#FFFFFF; --panel-2:#E9EDEE; --rule:#CFD8DA; --rule-soft:#DFE6E7;
+    --ink:#0F1A1C; --ink-2:#3D4E51; --ink-3:#6B7C7F;
+    --accent:#0E6E6E; --accent-soft:#D3E7E5;
+    --critical:#B3261E; --critical-bg:#F6DCDA;
+    --warning:#8F5100; --warning-bg:#F7E6CE;
+    --clear:#2E6B3E; --clear-bg:#DCEBDF;
+    --neutral:#4A5C74; --neutral-bg:#DFE5EC;
+  }
+
+  body {
+    background: var(--ground); color: var(--ink);
+    font-family: var(--sans); line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 60rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+  .stack { display: flex; flex-direction: column; gap: 3.25rem; }
+
+  .eyebrow {
+    font-family: var(--mono); font-size: .7rem; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--ink-3); margin: 0 0 .6rem;
+  }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.15; margin: 0 0 .5rem;
+       text-wrap: balance; letter-spacing: -.015em; }
+  h2 { font-size: 1.15rem; margin: 0 0 .35rem; text-wrap: balance; letter-spacing: -.01em; }
+  h3 { font-size: .95rem; margin: 0; letter-spacing: -.005em; }
+  p  { margin: 0 0 .9rem; color: var(--ink-2); max-width: 62ch; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--ink); font-weight: 650; }
+  code { font-family: var(--mono); font-size: .87em; background: var(--panel-2);
+         padding: .1em .35em; border-radius: 3px; }
+
+  header.masthead { border-bottom: 1px solid var(--rule); padding-bottom: 1.5rem; }
+  .sub { color: var(--ink-3); font-size: .9rem; margin: 0; }
+
+  /* ---- thesis ---- */
+  .thesis { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.5rem;
+            align-items: center; background: var(--panel); border: 1px solid var(--rule);
+            border-radius: 4px; padding: 1.75rem 1.5rem; }
+  @media (max-width: 46rem) { .thesis { grid-template-columns: 1fr; gap: 1rem; } }
+  .fig { font-family: var(--mono); font-size: clamp(2.4rem, 7vw, 3.4rem);
+         line-height: 1; letter-spacing: -.03em; font-weight: 600; }
+  .fig.muted { color: var(--ink-3); }
+  .fig.hot { color: var(--critical); }
+  .fig-label { font-family: var(--mono); font-size: .68rem; letter-spacing: .12em;
+               text-transform: uppercase; color: var(--ink-3); margin-top: .5rem; }
+  .arrow { font-family: var(--mono); color: var(--ink-3); font-size: 1.2rem; text-align: center; }
+
+  /* ---- bars ---- */
+  .bars { display: flex; flex-direction: column; gap: .85rem; }
+  .bar-row { display: grid; grid-template-columns: 10.5rem 1fr 4.5rem; gap: .85rem; align-items: center; }
+  @media (max-width: 40rem) { .bar-row { grid-template-columns: 1fr; gap: .25rem; } }
+  .bar-name { font-family: var(--mono); font-size: .78rem; color: var(--ink-2); }
+  .bar-track { background: var(--panel-2); border-radius: 2px; height: 1.4rem; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; }
+  .bar-val { font-family: var(--mono); font-size: .82rem; text-align: right; color: var(--ink); }
+
+  /* ---- cards ---- */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr)); gap: 1rem; }
+  .card { background: var(--panel); border: 1px solid var(--rule);
+          border-left: 3px solid var(--stripe, var(--rule)); border-radius: 4px;
+          padding: 1.1rem 1.15rem; display: flex; flex-direction: column; gap: .55rem; }
+  .card .count { font-family: var(--mono); font-size: 1.75rem; line-height: 1;
+                 font-weight: 600; letter-spacing: -.02em; }
+  .card p { font-size: .875rem; margin: 0; }
+  .chip { display: inline-block; font-family: var(--mono); font-size: .65rem;
+          letter-spacing: .1em; text-transform: uppercase; padding: .22em .55em;
+          border-radius: 3px; align-self: flex-start; font-weight: 600; }
+  .own-ours     { --stripe: var(--critical); }
+  .own-ours .chip     { background: var(--critical-bg); color: var(--critical); }
+  .own-ours .count    { color: var(--critical); }
+  .own-theirs   { --stripe: var(--neutral); }
+  .own-theirs .chip   { background: var(--neutral-bg); color: var(--neutral); }
+  .own-artefact { --stripe: var(--warning); }
+  .own-artefact .chip { background: var(--warning-bg); color: var(--warning); }
+  .own-artefact .count{ color: var(--warning); }
+  .own-gap      { --stripe: var(--accent); }
+  .own-gap .chip      { background: var(--accent-soft); color: var(--accent); }
+  .own-gap .count     { color: var(--accent); }
+
+  /* ---- panels & tables ---- */
+  .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px;
+           padding: 1.35rem 1.4rem; }
+  .scroller { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .875rem; min-width: 34rem; }
+  th, td { text-align: left; padding: .6rem .7rem; border-bottom: 1px solid var(--rule-soft); }
+  th { font-family: var(--mono); font-size: .68rem; letter-spacing: .1em;
+       text-transform: uppercase; color: var(--ink-3); font-weight: 600; }
+  td.num { font-family: var(--mono); text-align: right; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .callout { border-left: 3px solid var(--accent); background: var(--accent-soft);
+             padding: .95rem 1.1rem; border-radius: 0 4px 4px 0; }
+  .callout p { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warning); background: var(--warning-bg); }
+
+  .refblock { font-family: var(--mono); font-size: .78rem; color: var(--ink-2);
+              background: var(--panel-2); border-radius: 3px; padding: .8rem .9rem;
+              overflow-x: auto; white-space: pre; }
+
+  .verdict { border: 1px solid var(--accent); border-radius: 4px; overflow: hidden; }
+  .verdict-head { background: var(--accent); color: var(--ground); padding: .9rem 1.4rem;
+                  font-family: var(--mono); font-size: .78rem; letter-spacing: .12em;
+                  text-transform: uppercase; font-weight: 600; }
+  /* accent is dark in light theme, light in dark theme — flip the text on it */
+  .verdict-head { color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) { .verdict-head { color: #06100F; } }
+  :root[data-theme="dark"]  .verdict-head { color: #06100F; }
+  :root[data-theme="light"] .verdict-head { color: #FFFFFF; }
+  .verdict-body { background: var(--panel); padding: 1.35rem 1.4rem; }
+
+  footer { border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+  footer p { font-size: .8rem; color: var(--ink-3); }
+</style>
+
+<div class="wrap">
+<div class="stack">
+
+  <header class="masthead">
+    <p class="eyebrow">Field-service deployment · reconciliation review</p>
+    <h1>Two systems that agree on the total and disagree about the detail</h1>
+    <p class="sub">Agent bookings vs field-service export · 12 Oct – 8 Nov 2026 · 3,084 bookings</p>
+  </header>
+
+  <section>
+    <div class="thesis">
+      <div>
+        <div class="fig muted">41</div>
+        <div class="fig-label">difference in row count</div>
+      </div>
+      <div class="arrow">→</div>
+      <div>
+        <div class="fig hot">333</div>
+        <div class="fig-label">records that actually disagree</div>
+      </div>
+    </div>
+    <p style="margin-top:1rem">A row-count sanity check says these systems agree to within 1.3%. They
+    don't. <strong>Five separate discrepancies</strong> are hiding underneath a near-matching total,
+    and they nearly cancel out — which is precisely why nobody caught this internally.</p>
+  </section>
+
+  <section>
+    <p class="eyebrow">Reconciliation</p>
+    <h2>Where the records live</h2>
+    <p>Joined on a normalised reference, after de-duplicating each dataset against itself.</p>
+    <div class="bars" style="margin-top:1.25rem">
+      <div class="bar-row">
+        <div class="bar-name">in both systems</div>
+        <div class="bar-track"><div class="bar-fill" style="width:95.6%;background:var(--clear)"></div></div>
+        <div class="bar-val">2,947</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-name">agent only</div>
+        <div class="bar-track"><div class="bar-fill" style="width:4.4%;background:var(--critical)"></div></div>
+        <div class="bar-val">137</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-name">field only</div>
+        <div class="bar-track"><div class="bar-fill" style="width:3.2%;background:var(--neutral)"></div></div>
+        <div class="bar-val">96</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Diagnosis</p>
+    <h2>Five discrepancies, four different owners</h2>
+    <p>Only two of these are ours. Sorting by who owns the fix matters more than sorting by size —
+    the largest bucket is the one that isn't a problem at all.</p>
+    <div class="cards" style="margin-top:1.25rem">
+
+      <article class="card own-ours">
+        <span class="chip">Ours</span>
+        <div class="count">84</div>
+        <h3>Duplicate bookings from retries</h3>
+        <p>Same customer, same slot, same job type, two references — one carrying an <code>R</code>
+        prefix. The booking call timed out, the system retried, the write had already succeeded.
+        Missing idempotency key.</p>
+      </article>
+
+      <article class="card own-gap">
+        <span class="chip">Integration gap</span>
+        <div class="count">60</div>
+        <h3>Rescheduled, we hold the old time</h3>
+        <p>Their system moved the appointment. We have no channel to hear about it, so we'd tell the
+        customer the original day.</p>
+      </article>
+
+      <article class="card own-gap">
+        <span class="chip">Integration gap</span>
+        <div class="count">40</div>
+        <h3>Cancelled, still confirmed by us</h3>
+        <p>Cancelled in the field system while our record still reads
+        <code>confirmed_to_customer: true</code>. The customer waits in; nobody comes.</p>
+      </article>
+
+      <article class="card own-artefact">
+        <span class="chip">Export artefact</span>
+        <div class="count">53</div>
+        <h3>Absent from the export</h3>
+        <p>An unbroken block of references at the end of the sort order. That's a truncated file, not
+        lost data — verify before reporting it as missing appointments.</p>
+      </article>
+
+      <article class="card own-theirs">
+        <span class="chip">Not ours</span>
+        <div class="count">96</div>
+        <h3>Booked by human advisors</h3>
+        <p>A separate reference prefix entirely. Advisors book directly into the field system and
+        always have. These would be counted as unreconciled and blamed on the agent.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Method trap</p>
+    <h2>The dataset straddles the clock change</h2>
+    <p>Our record is UTC (<code>2026-10-18T08:30:00Z</code>). Theirs is local, in
+    <code>DD/MM/YYYY</code>, with no timezone at all. A naive string comparison mismatches every
+    single record — that's the method failing, not the data.</p>
+    <div class="bars" style="margin:1.25rem 0">
+      <div class="bar-row">
+        <div class="bar-name">+2h · CEST</div>
+        <div class="bar-track"><div class="bar-fill" style="width:45.8%;background:var(--accent)"></div></div>
+        <div class="bar-val">1,303</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-name">+1h · CET</div>
+        <div class="bar-track"><div class="bar-fill" style="width:54.2%;background:var(--warning)"></div></div>
+        <div class="bar-val">1,544</div>
+      </div>
+    </div>
+    <div class="callout warn">
+      <p><strong>Two offsets, not one.</strong> Europe/Amsterdam runs UTC+2 until 25 October, then
+      UTC+1. Hard-coding “add two hours” reconciles the first 1,303 perfectly and puts
+      <strong>1,544 appointments exactly one hour wrong</strong> — silently, in a way that looks
+      correct in testing. On an engineer visit, an hour wrong is a missed appointment.</p>
+    </div>
+    <p style="margin-top:1rem">With a real timezone conversion: <strong>2,847 times agree and zero
+    remain unexplained.</strong></p>
+  </section>
+
+  <section>
+    <p class="eyebrow">Evidence</p>
+    <h2>How we know the 53 aren't lost</h2>
+    <div class="refblock">agent-only references, excluding retry clones
+
+  numeric range   202947 … 202999
+  count           53 refs spanning 53 numbers
+  gaps            none — contiguous</div>
+    <p style="margin-top:1rem">Records lost individually are scattered through the range. An unbroken
+    run at the <em>end</em> of the reference order is the signature of a paginated export that
+    stopped early. Those appointments almost certainly exist in their system — they just aren't in
+    the file we were sent. <strong>Ask for a complete export before reporting them.</strong></p>
+  </section>
+
+  <section>
+    <p class="eyebrow">Triage</p>
+    <h2>Sorted by customer impact, not record count</h2>
+    <div class="panel scroller" style="margin-top:1rem">
+      <table>
+        <thead>
+          <tr><th>Consequence</th><th>Owner</th><th class="num">Records</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Confirmed to customer, no job in their system — nobody arrives</td>
+              <td>Export artefact</td><td class="num">53</td></tr>
+          <tr><td>Cancelled their side, customer still expecting an engineer</td>
+              <td>Integration gap</td><td class="num">40</td></tr>
+          <tr><td>Rescheduled their side, customer told the wrong day</td>
+              <td>Integration gap</td><td class="num">60</td></tr>
+          <tr><td>Two engineers dispatched for one job — billable time lost</td>
+              <td>Ours</td><td class="num">84</td></tr>
+          <tr><td>Advisor-booked, never touched the agent — not a discrepancy</td>
+              <td>Not ours</td><td class="num">96</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout" style="margin-top:1.25rem">
+      <p><strong>153 customers are at real risk — 5.0% of bookings.</strong> That's the first three
+      rows. The 84 duplicates cost the utility money rather than trust, and the 96 advisor bookings
+      cost nothing at all.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="verdict">
+      <div class="verdict-head">Recommendation · do not pause</div>
+      <div class="verdict-body">
+        <p><strong>Pausing the agent stops new bookings and fixes none of the 153 already at
+        risk.</strong> Those need a reconciliation run and outbound contact, which can start today.</p>
+        <p>Two of the five are genuinely ours and both are fixable this week: idempotency keys on the
+        booking call, and a status feed so cancellations and reschedules reach us. That second one
+        isn't a defect — it's a scoping miss from the original build. Our schema has no way to
+        represent a cancelled appointment at all.</p>
+        <p>The other three aren't booking failures. One is a truncated file, one is work we never
+        did, and one is a reconciliation method that has to respect a clock change.</p>
+        <p style="margin-bottom:0"><strong>What should worry everyone more:</strong> the headline
+        difference was 41 records. Any row-count check would have concluded these systems agree.
+        A scheduled reconciliation alerting on <em>categories</em> rather than totals would have
+        surfaced all of this in week one.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Figures reproduced from <code>solution_reconcile.py</code> against
+    <code>appointments_export.csv</code> (3,043 rows) and <code>agent_bookings.json</code>
+    (3,084 bookings). Synthetic dataset — interview practice scenario.</p>
+  </footer>
+
+</div>
+</div>
